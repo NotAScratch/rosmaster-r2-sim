@@ -13,7 +13,7 @@ It is a companion to [Autonomous-Mapping-and-Navigation](https://github.com/NotA
 1. **Drive:** spawn the R2 in Gazebo and drive it with `/cmd_vel`, steering like the real car (it cannot turn on the spot).
 2. **Sense:** simulate the lidar (YDLIDAR 4ROS), IMU and depth camera (Orbbec Astra Plus), and publish them to ROS 2 under the same topic names and frames as the real robot.
 3. **Match the real robot:** reproduce the real topic and TF layout (`/odom_raw`, `/imu/data_raw`, `/scan`, `odom → base_footprint → base_link`), so the real stack's EKF, SLAM and Nav2 configs work unchanged.
-4. **Worlds:** a few test worlds, from an empty room to a copy of the real room the robot maps.
+4. **Worlds:** a few test worlds, from an empty room to a copy of the real room the robot maps. `office_room` is a copy of the 5 × 3 m room the robot is moving to (sofa, two tables, two chairs; see [its design](docs/superpowers/specs/2026-12-01-office-room-world-design.md)).
 5. **Run anywhere:** run on an Ubuntu 22.04 PC, and in headless mode on the Jetson itself.
 
 ## Software environment
@@ -41,6 +41,8 @@ ros2 launch rosmaster_r2_sim sim.launch.py                 # PC, with the Gazebo
 ros2 launch rosmaster_r2_sim sim.launch.py headless:=true  # Jetson, server only
 ros2 launch rosmaster_r2_sim sim.launch.py headless:=true localization:=true  # + the real Madgwick filter and EKF
 ```
+
+Worlds: `world:=empty` (default), `world:=test_room`, or `world:=office_room` (the new 5 × 3 m room). In `office_room`, check the lidar with `ros2 run rosmaster_r2_sim office_room_check.py`, once at the default yaw and once with `yaw:=3.14159` to see both halves of the room.
 
 Drive it with any `/cmd_vel` publisher, for example `python3 ~/teleop_wasd.py`.
 
