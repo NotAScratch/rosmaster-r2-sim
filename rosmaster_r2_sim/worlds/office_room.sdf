@@ -102,13 +102,20 @@
           <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material></visual>
       </link>
     </model>
-    <!-- Closes off the doorway 0.5 m outside, so the robot stays in the room -->
+    <!-- A closed pocket outside the doorway: a back wall 0.5 m out plus two side walls
+         joining it to the door wall, so neither the robot nor a lidar beam leaves the room -->
     <model name="door_blocker">
       <static>true</static>
       <pose>-3.05 0.85 0.5 0 0 0</pose>
       <link name="link">
         <collision name="wall_c"><pose>0 0 0 0 0 0</pose><geometry><box><size>0.1 1.1 1.0</size></box></geometry></collision>
         <visual name="wall_v"><pose>0 0 0 0 0 0</pose><geometry><box><size>0.1 1.1 1.0</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material></visual>
+        <collision name="side_south_c"><pose>0.25 -0.5 0 0 0 0</pose><geometry><box><size>0.4 0.1 1.0</size></box></geometry></collision>
+        <visual name="side_south_v"><pose>0.25 -0.5 0 0 0 0</pose><geometry><box><size>0.4 0.1 1.0</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material></visual>
+        <collision name="side_north_c"><pose>0.25 0.5 0 0 0 0</pose><geometry><box><size>0.4 0.1 1.0</size></box></geometry></collision>
+        <visual name="side_north_v"><pose>0.25 0.5 0 0 0 0</pose><geometry><box><size>0.4 0.1 1.0</size></box></geometry>
           <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material></visual>
       </link>
     </model>

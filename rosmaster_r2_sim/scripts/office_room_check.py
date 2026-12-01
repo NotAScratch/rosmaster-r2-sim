@@ -23,6 +23,7 @@ from sensor_msgs.msg import LaserScan
 from tf2_ros import Buffer, TransformListener
 
 from phase3_check import ray_box
+from scan_compare import classify_beam
 from world_boxes import load_boxes
 
 LEGGED = ('table_left', 'table_right', 'chair_left', 'chair_right')
@@ -84,19 +85,23 @@ class OfficeRoomCheck(Node):
         seen = {}           # model -> list of |error| for beams whose expected hit is that model
         for i, measured in enumerate(scan.ranges):
             expected, box = first_hit(boxes, lx, ly, yaw + scan.angle_min + i * scan.angle_increment)
-            if not math.isfinite(measured) or measured > scan.range_max:
+            kind = classify_beam(measured, expected, scan.range_max)
+            if kind == 'miss':
                 misses += 1
                 continue
-            if measured < expected - 0.2:
-                self_hits += 1          # closer than the room: the robot's own body
+            if kind == 'self':
+                self_hits += 1
                 continue
-            errors.append(abs(measured - expected))
-            seen.setdefault(box.model, []).append(abs(measured - expected))
+            errors.append(abs(measured - expected))     # inf if nothing was expected there
+            if box is not None:
+                seen.setdefault(box.model, []).append(abs(measured - expected))
         errors = np.array(errors)
         self.check('scan: matches the room', len(errors) > 0.9 * (len(scan.ranges) - self_hits)
                    and np.median(errors) < 0.03,
                    f'{len(errors)} of {len(scan.ranges)} beams compared, median error {np.median(errors) * 1000:.1f} mm '
                    f'({self_hits} self-hits, {misses} no return)')
+        self.check('scan: beams blocked by the robot itself', self_hits < 0.3 * len(scan.ranges),
+                   f'{self_hits} of {len(scan.ranges)}')
 
         for model in LEGGED:
             if model in seen:

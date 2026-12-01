@@ -88,7 +88,7 @@ def test_doorway_is_open(boxes):
     for b in boxes:
         if b.model in WALLS and b.x0 <= -2.5 <= b.x1:
             assert b.y1 <= 0.40 + A or b.y0 >= 1.30 - A, b
-    (blocker,) = of(boxes, 'door_blocker')
+    blocker = min(of(boxes, 'door_blocker'), key=lambda b: b.x0)
     assert blocker.x1 < -2.6
     assert blocker.y0 <= 0.40 and blocker.y1 >= 1.30
 
@@ -121,6 +121,29 @@ def test_spawn_clear(boxes):
 def test_all_static():
     for model in ET.parse(SDF).getroot().iter('model'):
         assert model.findtext('static') == 'true', model.get('name')
+
+
+def test_room_is_closed(boxes):
+    """Flood-fill the floor at lidar height on a 2 cm grid from the spawn point: no gap,
+    for the robot or a lidar beam, may lead out of the room and its door pocket."""
+    cell, lo, n = 0.02, -4.0, 400                     # covers x, y in [-4, 4)
+    h = 0.13
+    solid = [[False] * n for _ in range(n)]
+    for b in boxes:
+        if b.z0 <= h <= b.z1:
+            for i in range(max(0, int((b.x0 - lo) / cell)), min(n, int((b.x1 - lo) / cell) + 1)):
+                for j in range(max(0, int((b.y0 - lo) / cell)), min(n, int((b.y1 - lo) / cell) + 1)):
+                    solid[i][j] = True
+    start = (int(-lo / cell), int(-lo / cell))
+    seen, todo = {start}, [start]
+    while todo:
+        i, j = todo.pop()
+        x, y = lo + i * cell, lo + j * cell
+        assert -3.2 < x < 2.7 and -1.7 < y < 1.7, f'free floor leads out of the room at ({x:.2f}, {y:.2f})'
+        for nb in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if nb not in seen and not solid[nb[0]][nb[1]]:
+                seen.add(nb)
+                todo.append(nb)
 
 
 def test_rejects_yaw(tmp_path):
